@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Época Vintage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5F0E8;
+    --warm-bg: #FAF6EF;
+    --brown: #6B4226;
+    --orange: #C4621D;
+    --orange-light: #F0D5B8;
+    --tan: #D9B99A;
+    --dark: #2C1A0E;
+    --muted: #8C7260;
+    --card-bg: #FFFDF9;
+    --border: rgba(107,66,38,0.15);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--warm-bg); color: var(--dark); }
+
+  /* NAV */
+  .nav { background: var(--brown); color: #fff; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 50; }
+  .nav-logo { font-size: 20px; font-weight: 600; letter-spacing: 2px; color: #FAF0DE; }
+  .nav-logo span { color: var(--tan); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: var(--tan); text-decoration: none; font-size: 14px; cursor: pointer; }
+  .nav-links a:hover { color: #fff; }
+  .cart-btn { background: var(--orange); border: none; color: #fff; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .cart-count { background: #fff; color: var(--orange); border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #3E1F08 0%, #6B4226 60%, #8B5A3A 100%); padding: 4rem 2rem; text-align: center; color: #FAF0DE; }
+  .hero-tag { font-size: 12px; letter-spacing: 3px; color: var(--tan); text-transform: uppercase; margin-bottom: 0.75rem; }
+  .hero h1 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+  .hero h1 em { color: #F0A050; font-style: normal; }
+  .hero p { font-size: 17px; color: var(--tan); max-width: 480px; margin: 0 auto 2rem; line-height: 1.6; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--orange); color: #fff; border: none; padding: 13px 30px; border-radius: 25px; cursor: pointer; font-size: 15px; font-weight: 600; }
+  .btn-ghost { background: transparent; color: #FAF0DE; border: 2px solid rgba(255,255,255,0.3); padding: 13px 30px; border-radius: 25px; cursor: pointer; font-size: 15px; }
+  .btn-ghost:hover { border-color: #fff; }
+
+  /* FILTER BAR */
+  .filter-bar { background: var(--cream); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .filter-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .filter-btn { background: transparent; border: 1px solid var(--border); color: var(--brown); padding: 7px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+  .filter-btn.active, .filter-btn:hover { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+  /* PRODUCTS */
+  .products-section { padding: 2.5rem 2rem; }
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-title { font-size: 22px; font-weight: 600; color: var(--brown); }
+  .product-count { font-size: 13px; color: var(--muted); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1.25rem; }
+
+  /* PRODUCT CARD */
+  .product-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(107,66,38,0.12); }
+  .product-img { width: 100%; aspect-ratio: 1; background: var(--orange-light); display: flex; align-items: center; justify-content: center; font-size: 60px; position: relative; }
+  .product-badge { position: absolute; top: 10px; left: 10px; background: var(--brown); color: #FAF0DE; font-size: 10px; padding: 3px 9px; border-radius: 10px; letter-spacing: 1px; font-weight: 600; }
+  .product-info { padding: 1rem; }
+  .product-name { font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 3px; }
+  .product-sub { font-size: 12px; color: var(--muted); margin-bottom: 0.75rem; line-height: 1.4; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-size: 17px; font-weight: 700; color: var(--orange); }
+  .add-btn { background: var(--orange); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 20px; line-height: 32px; text-align: center; transition: background 0.15s; }
+  .add-btn:hover { background: var(--brown); }
+
+  /* CART SIDEBAR */
+  .cart-overlay { display: none; position: fixed; inset: 0; background: rgba(44,26,14,0.5); z-index: 100; }
+  .cart-overlay.open { display: block; }
+  .cart-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; background: var(--card-bg); z-index: 101; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 32px rgba(0,0,0,0.15); }
+  .cart-sidebar.open { transform: translateX(0); }
+  .cart-header { background: var(--brown); color: #FAF0DE; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .cart-header h3 { font-size: 17px; font-weight: 600; }
+  .cart-close { background: none; border: none; color: #FAF0DE; font-size: 26px; cursor: pointer; line-height: 1; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+  .cart-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+  .cart-empty-icon { font-size: 48px; display: block; margin-bottom: 1rem; }
+  .cart-item { display: flex; gap: 0.875rem; padding: 1rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .cart-item-img { width: 56px; height: 56px; background: var(--orange-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 2px; }
+  .cart-item-price { font-size: 13px; color: var(--orange); font-weight: 600; }
+  .cart-item-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .qty-btn { background: var(--cream); border: 1px solid var(--border); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 16px; color: var(--brown); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+  .qty-num { font-size: 14px; font-weight: 600; min-width: 18px; text-align: center; color: var(--dark); }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; padding: 4px; line-height: 1; }
+  .remove-btn:hover { color: #C4302B; }
+  .cart-footer { padding: 1.25rem 1.5rem; border-top: 1px solid var(--border); }
+  .cart-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; margin-bottom: 1rem; color: var(--dark); }
+  .cart-total-muted { font-size: 12px; color: var(--muted); margin-bottom: 1rem; }
+  .checkout-btn { width: 100%; background: var(--orange); color: #fff; border: none; padding: 15px; border-radius: 25px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .checkout-btn:hover { background: var(--brown); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--brown); color: #FAF0DE; padding: 12px 28px; border-radius: 25px; font-size: 14px; z-index: 200; transition: transform 0.3s ease; pointer-events: none; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: var(--brown); }
+  .stat { text-align: center; padding: 1.5rem 1rem; border-right: 1px solid rgba(255,255,255,0.1); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-size: 28px; font-weight: 700; color: #F0A050; }
+  .stat-label { font-size: 12px; color: var(--tan); margin-top: 4px; }
+
+  /* FOOTER */
+  .footer { background: var(--dark); color: var(--tan); text-align: center; padding: 2.5rem 2rem; margin-top: 3rem; }
+  .footer strong { color: #FAF0DE; font-size: 18px; letter-spacing: 2px; }
+  .footer p { margin-top: 0.5rem; font-size: 13px; line-height: 1.8; }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .hero h1 { font-size: 28px; }
+    .cart-sidebar { width: 100%; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">ÉPOCA <span>VINTAGE</span></div>
+  <div class="nav-links">
+    <a onclick="filterProducts('all')">Inicio</a>
+    <a onclick="filterProducts('ropa')">Ropa</a>
+    <a onclick="filterProducts('electronica')">Electrónica</a>
+    <a onclick="filterProducts('coleccionables')">Coleccionables</a>
+  </div>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛍 Carrito
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Colección Curada 2024</div>
+  <h1>Piezas únicas de<br><em>otra era</em></h1>
+  <p>Ropa, electrónica y coleccionables seleccionados con cuidado. Cada pieza tiene su propia historia.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.querySelector('.products-section').scrollIntoView({behavior:'smooth'})">Ver catálogo completo</button>
+    <button class="btn-ghost" onclick="filterProducts('coleccionables'); document.querySelector('.products-section').scrollIntoView({behavior:'smooth'})">Ver coleccionables</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">200+</div>
+    <div class="stat-label">Piezas únicas</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Autenticidad garantizada</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">MX</div>
+    <div class="stat-label">Envíos a todo México</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filtrar por:</span>
+  <button class="filter-btn active" id="filter-all" onclick="filterProducts('all')">Todo</button>
+  <button class="filter-btn" id="filter-ropa" onclick="filterProducts('ropa')">👕 Ropa</button>
+  <button class="filter-btn" id="filter-electronica" onclick="filterProducts('electronica')">📻 Electrónica</button>
+  <button class="filter-btn" id="filter-coleccionables" onclick="filterProducts('coleccionables')">🏆 Coleccionables</button>
+</div>
+
+<div class="products-section">
+  <div class="section-header">
+    <span class="section-title" id="sectionTitle">Todo el catálogo</span>
+    <span class="product-count" id="productCount">8 productos</span>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<div class="footer">
+  <strong>ÉPOCA VINTAGE</strong>
+  <p>Monclova, Coahuila · Envíos a todo México<br>
+  📧 contacto@epocavintage.mx · 📱 WhatsApp: (866) 000-0000</p>
+  <p style="margin-top:1rem; font-size:11px; opacity:0.5;">© 2024 Época Vintage — Todos los derechos reservados</p>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛍 Mi carrito</h3>
+    <button class="cart-close" onclick="toggleCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <span class="cart-empty-icon">🛒</span>
+      Tu carrito está vacío.<br>¡Agrega algunas piezas vintage!
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-muted">Envío calculado al finalizar</div>
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">$0 MXN</span>
+    </div>
+    <button class="checkout-btn">Proceder al pago →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+  { id:1, name:'Chamarra Levi\'s 70s', sub:'Denim vintage auténtico, talla M', price:850, emoji:'🧥', cat:'ropa', badge:'ROPA' },
+  { id:2, name:'Suéter de lana 80s', sub:'Estampado geométrico, talla L', price:420, emoji:'🧶', cat:'ropa', badge:'ROPA' },
+  { id:3, name:'Botas de piel 90s', sub:'Talla 27, cuero genuino', price:680, emoji:'👢', cat:'ropa', badge:'ROPA' },
+  { id:4, name:'Walkman Sony WM-10', sub:'Funciona perfecto, incluye funda', price:1200, emoji:'📻', cat:'electronica', badge:'RETRO' },
+  { id:5, name:'Cámara Polaroid 600', sub:'Con pack de película incluido', price:950, emoji:'📷', cat:'electronica', badge:'RETRO' },
+  { id:6, name:'Calculadora Casio fx-350', sub:'Clásica de los 80s, en caja', price:280, emoji:'🖩', cat:'electronica', badge:'RETRO' },
+  { id:7, name:'Figura He-Man original', sub:'Con accesorio original, 1984', price:750, emoji:'🏆', cat:'coleccionables', badge:'COLEC' },
+  { id:8, name:'Hot Wheels set 1978', sub:'8 coches con caja original', price:1100, emoji:'🚗', cat:'coleccionables', badge:'COLEC' },
+];
+
+let cart = [];
+
+function renderProducts(filter) {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter);
+  document.getElementById('productCount').textContent = filtered.length + ' productos';
+  const titles = { all:'Todo el catálogo', ropa:'Ropa y accesorios', electronica:'Electrónica retro', coleccionables:'Coleccionables' };
+  document.getElementById('sectionTitle').textContent = titles[filter];
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-img">
+        <span class="product-badge">${p.badge}</span>
+        ${p.emoji}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-sub">${p.sub}</div>
+        <div class="product-footer">
+          <span class="product-price">$${p.price.toLocaleString('es-MX')}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('filter-' + cat);
+  if (btn) btn.classList.add('active');
+  renderProducts(cat);
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty++; } else { cart.push({ ...product, qty: 1 }); }
+  renderCart();
+  showToast(product.emoji + ' ' + product.name + ' agregado al carrito');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((a, i) => a + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  const total = cart.reduce((a, i) => a + i.price * i.qty, 0);
+  document.getElementById('cartTotal').textContent = '$' + total.toLocaleString('es-MX') + ' MXN';
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="cart-empty"><span class="cart-empty-icon">🛒</span>Tu carrito está vacío.<br>¡Agrega algunas piezas vintage!</div>';
+    footer.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+  container.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-img">${i.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">$${i.price.toLocaleString('es-MX')} c/u</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${i.id})">×</button>
+    </div>
+  `).join('');
+}
+
+function toggleCart() {
+  document.getElementById('cartSidebar').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+renderProducts('all');
+</script>
+</body>
+</html>
